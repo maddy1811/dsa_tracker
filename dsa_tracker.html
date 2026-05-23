@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Madhav's DSA Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c6fff;
+    --accent2: #ff6b6b;
+    --green: #00d68f;
+    --amber: #ffb347;
+    --text: #f0f0ff;
+    --muted: #6b6b8a;
+    --easy: #00d68f;
+    --med: #ffb347;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  /* Subtle grid bg */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,111,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,111,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 1rem;
+  }
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .header-stats {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .hstat {
+    text-align: center;
+  }
+  .hstat-v {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .hstat-l {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .unlock-pill {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    background: rgba(124,111,255,0.12);
+    border: 1px solid rgba(124,111,255,0.3);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .unlock-pill.done {
+    background: rgba(0,214,143,0.12);
+    border-color: rgba(0,214,143,0.3);
+    color: var(--green);
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active { background: var(--accent); color: white; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* SECTION LABEL */
+  .sec-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin: 2rem 0 1rem;
+  }
+  .sec-label:first-child { margin-top: 0; }
+
+  /* PATTERN CARDS */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+  }
+  .pat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .pat-card:hover { border-color: rgba(124,111,255,0.4); }
+  .pat-card.mastered { border-color: rgba(0,214,143,0.4); }
+  .pat-header {
+    padding: 1rem 1.1rem 0.75rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pat-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mastered-tag {
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(0,214,143,0.15);
+    color: var(--green);
+    border: 1px solid rgba(0,214,143,0.3);
+  }
+  .pat-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pat-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    margin: 0 1.1rem 0.75rem;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .pat-bar {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  /* SCORE ROW */
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 1.1rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .score-lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+  .score-btns {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .sc-btn {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sc-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sc-btn.sel { background: var(--accent); border-color: var(--accent); color: white; }
+  .sc-btn.sel-green { background: var(--green); border-color: var(--green); color: #0a0a0f; }
+
+  /* Q LIST */
+  .q-list { padding: 0.5rem 1.1rem 0.75rem; }
+  .q-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(42,42,61,0.5);
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .q-row:last-child { border-bottom: none; }
+  .q-row:hover { opacity: 0.8; }
+  .chkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    font-size: 11px;
+    color: white;
+  }
+  .chkbox.done { background: var(--green); border-color: var(--green); }
+  .q-text {
+    flex: 1;
+    font-size: 0.82rem;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .q-text.done { text-decoration: line-through; color: var(--muted); }
+  .diff-pill {
+    font-size: 0.62rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .easy-pill { background: rgba(0,214,143,0.12); color: var(--easy); border: 1px solid rgba(0,214,143,0.2); }
+  .med-pill { background: rgba(255,179,71,0.12); color: var(--med); border: 1px solid rgba(255,179,71,0.2); }
+
+  /* DAILY PLAN */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.75rem;
+  }
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    transition: border-color 0.2s;
+  }
+  .day-card:hover { border-color: rgba(124,111,255,0.3); }
+  .day-card.today-card { border-color: var(--accent); }
+  .day-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+  }
+  .day-num.today-label { color: var(--accent2); }
+  .day-topic {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .day-detail {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .day-detail .rev-q { color: var(--amber); }
+  .day-detail .new-q { color: #a8b4ff; }
+
+  /* REMINDER PANEL */
+  .reminder-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .reminder-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .reminder-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .reminder-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .form-input {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 200px;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .time-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .time-chip {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .time-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .time-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .set-btn {
+    padding: 11px 24px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    align-self: flex-start;
+    letter-spacing: 0.3px;
+  }
+  .set-btn:hover { background: #6b5fee; transform: translateY(-1px); }
+  .set-btn:active { transform: translateY(0); }
+  .reminder-status {
+    margin-top: 1rem;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    display: none;
+  }
+  .reminder-status.success {
+    background: rgba(0,214,143,0.1);
+    border: 1px solid rgba(0,214,143,0.2);
+    color: var(--green);
+    display: block;
+  }
+  .reminder-status.error {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+    color: var(--accent2);
+    display: block;
+  }
+  .active-reminders {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+  }
+  .active-rem-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1rem;
+  }
+  .rem-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rem-item:last-child { border-bottom: none; }
+  .rem-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .rem-msg { font-size: 0.78rem; color: var(--muted); }
+  .del-btn {
+    background: rgba(255,107,107,0.1);
+    border: 1px solid rgba(255,107,107,0.2);
+    color: var(--accent2);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Syne', sans-serif;
+  }
+  .del-btn:hover { background: rgba(255,107,107,0.2); }
+
+  /* RULES */
+  .rule-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .rule-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: rgba(124,111,255,0.2);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .rule-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .rule-body { font-size: 0.85rem; color: var(--muted); line-height: 1.75; }
+  .rule-body em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+  /* PROGRESS BAR at top of page */
+  .global-progress {
+    margin-bottom: 2rem;
+  }
+  .gp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .gp-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+  .gp-val { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent); }
+  .gp-wrap { background: var(--border); border-radius: 99px; height: 4px; }
+  .gp-fill { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.5s ease; }
+
+  /* NOTIFICATION BANNER */
+  .notif-bar {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    z-index: 1000;
+    max-width: 300px;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .notif-bar.show { display: block; }
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .notif-title { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .notif-body { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+  .notif-close {
+    position: absolute;
+    top: 8px; right: 10px;
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 1rem; line-height: 1;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  @media (max-width: 600px) {
+    main { padding: 1rem; }
+    .header-inner { padding: 0; }
+    header { padding: 0 1rem; }
+    .header-stats { gap: 0.75rem; }
+    .hstat-v { font-size: 0.9rem; }
+    .pattern-grid { grid-template-columns: 1fr; }
+    .plan-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">madhav<span>.</span>dsa</div>
+    <div class="header-stats">
+      <div class="hstat">
+        <div class="hstat-v" id="h-mastered">0/10</div>
+        <div class="hstat-l">mastered</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-v" id="h-solved">0</div>
+        <div class="hstat-l">solved</div>
+      </div>
+      <div class="hstat">
+        <div class="hstat-v" id="h-streak">0</div>
+        <div class="hstat-l">streak</div>
+      </div>
+    </div>
+    <div class="unlock-pill" id="unlock-pill">0 / 10 patterns mastered</div>
+  </div>
+</header>
+
+<main>
+  <div class="global-progress">
+    <div class="gp-row">
+      <span class="gp-label">Progress to unlocking new topics</span>
+      <span class="gp-val" id="gp-pct">0%</span>
+    </div>
+    <div class="gp-wrap"><div class="gp-fill" id="gp-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('patterns',this)">Pattern tracker</button>
+    <button class="tab-btn" onclick="showTab('daily',this)">30-day plan</button>
+    <button class="tab-btn" onclick="showTab('reminder',this)">Reminders</button>
+    <button class="tab-btn" onclick="showTab('rules',this)">The rules</button>
+  </div>
+
+  <!-- PATTERNS TAB -->
+  <div class="tab-pane active" id="tab-patterns">
+    <div class="pattern-grid" id="pattern-grid"></div>
+  </div>
+
+  <!-- DAILY TAB -->
+  <div class="tab-pane" id="tab-daily">
+    <div id="daily-content"></div>
+  </div>
+
+  <!-- REMINDER TAB -->
+  <div class="tab-pane" id="tab-reminder">
+    <div class="reminder-box">
+      <div class="reminder-title">Set daily reminder</div>
+      <div class="reminder-sub">Your browser will notify you every day at this time to open this page and solve your questions. Keep this page bookmarked.</div>
+      <div class="reminder-form">
+        <div class="form-row">
+          <div class="form-label">Pick a time</div>
+          <div class="time-chips">
+            <button class="time-chip" onclick="setTimeChip('06:00',this)">6:00 AM</button>
+            <button class="time-chip" onclick="setTimeChip('08:00',this)">8:00 AM</button>
+            <button class="time-chip" onclick="setTimeChip('10:00',this)">10:00 AM</button>
+            <button class="time-chip" onclick="setTimeChip('18:00',this)">6:00 PM</button>
+            <button class="time-chip" onclick="setTimeChip('20:00',this)">8:00 PM</button>
+            <button class="time-chip" onclick="setTimeChip('21:00',this)">9:00 PM</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-label">Or custom time</div>
+          <input type="time" class="form-input" id="custom-time" value="09:00">
+        </div>
+        <button class="set-btn" onclick="setReminder()">Enable daily reminder</button>
+        <div class="reminder-status" id="rem-status"></div>
+      </div>
+    </div>
+    <div class="active-reminders" id="active-reminders-box">
+      <div class="active-rem-title">Active reminders</div>
+      <div id="rem-list"><div style="font-size:0.82rem;color:var(--muted);">No reminders set yet.</div></div>
+    </div>
+  </div>
+
+  <!-- RULES TAB -->
+  <div class="tab-pane" id="tab-rules">
+    <div class="rule-card">
+      <div class="rule-num">01</div>
+      <div class="rule-title">Write one sentence after every question</div>
+      <div class="rule-body">After solving anything — even if you had to look it up — write: <em>"This used [pattern] because [reason]."</em><br><br>Example: "Two Sum used hashmap because we need O(1) complement lookup." Your brain stores patterns, not solutions. One sentence is enough.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num">02</div>
+      <div class="rule-title">The 3-step method when stuck</div>
+      <div class="rule-body">
+        <em>Step 1</em> — Try for 20 minutes. No hints.<br>
+        <em>Step 2</em> — Read only the approach. Think 10 more minutes.<br>
+        <em>Step 3</em> — Read the code. Then close it. Write the entire solution yourself from scratch.<br><br>
+        Skipping Step 3 is exactly why you blank out a week later.
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num">03</div>
+      <div class="rule-title">Score yourself honestly — 7/10 is the gate</div>
+      <div class="rule-body">Pick 10 random questions from a pattern. 25-minute timer each. No hints. Count how many you solve. That number is your score. Update it in the tracker. <em>7/10 or above</em> = mastered. Below 7 = more reps. Simple.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num">04</div>
+      <div class="rule-title">New topics are locked until all 10 patterns hit 7/10</div>
+      <div class="rule-body">Trees, Graphs, DP, Heap, Trie — none of these until the tracker shows all 10 mastered. Graphs need recursion + arrays + hashing as a foundation. If those are shaky, graphs will destroy you. <em>Fix the base first.</em></div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-num">05</div>
+      <div class="rule-title">4–5 questions per day, no more</div>
+      <div class="rule-body">2 revision + 2–3 new. Every day. Consistent beats intense. Solving 20 in one day and zero for 3 days trains nothing. <em>Showing up daily</em> is the skill.</div>
+    </div>
+  </div>
+</main>
+
+<!-- NOTIFICATION BANNER -->
+<div class="notif-bar" id="notif-bar">
+  <button class="notif-close" onclick="document.getElementById('notif-bar').classList.remove('show')">x</button>
+  <div class="notif-title">Time to solve, Madhav!</div>
+  <div class="notif-body" id="notif-body">Open your DSA tracker and solve today's 4-5 questions.</div>
+</div>
+
+<script>
+const PATTERNS = [
+  { id:'arr', name:'Arrays & Sorting',
+    qs:[
+      {n:'Two Sum',d:'easy'},{n:'Best Time to Buy & Sell Stock',d:'easy'},{n:'Contains Duplicate',d:'easy'},
+      {n:'Move Zeroes',d:'easy'},{n:'Missing Number',d:'easy'},
+      {n:'Sort Colors (Dutch Flag)',d:'medium'},{n:'Find All Duplicates in Array',d:'medium'},
+      {n:'Product of Array Except Self',d:'medium'},{n:'Maximum Product Subarray',d:'medium'},
+      {n:'Rotate Array',d:'medium'}
+    ]},
+  { id:'hash', name:'Hashing',
+    qs:[
+      {n:'Two Sum (hashmap approach)',d:'easy'},{n:'Valid Anagram',d:'easy'},{n:'First Unique Character',d:'easy'},
+      {n:'Ransom Note',d:'easy'},{n:'Isomorphic Strings',d:'easy'},
+      {n:'Group Anagrams',d:'medium'},{n:'Top K Frequent Elements',d:'medium'},
+      {n:'Longest Consecutive Sequence',d:'medium'},{n:'Subarray Sum Equals K',d:'medium'},
+      {n:'4Sum II',d:'medium'}
+    ]},
+  { id:'str', name:'Strings',
+    qs:[
+      {n:'Reverse String',d:'easy'},{n:'Valid Palindrome',d:'easy'},{n:'Longest Common Prefix',d:'easy'},
+      {n:'Count and Say',d:'medium'},{n:'String to Integer (atoi)',d:'medium'},
+      {n:'Longest Palindromic Substring',d:'medium'},{n:'Zigzag Conversion',d:'medium'},
+      {n:'Decode Ways',d:'medium'},{n:'Generate Parentheses',d:'medium'},
+      {n:'Multiply Strings',d:'medium'}
+    ]},
+  { id:'bs', name:'Binary Search',
+    qs:[
+      {n:'Binary Search',d:'easy'},{n:'First Bad Version',d:'easy'},{n:'Sqrt(x)',d:'easy'},
+      {n:'Guess Number Higher or Lower',d:'easy'},{n:'Count Negatives in Matrix',d:'easy'},
+      {n:'Search in Rotated Sorted Array',d:'medium'},{n:'Find Minimum in Rotated Array',d:'medium'},
+      {n:'Search a 2D Matrix',d:'medium'},{n:'Koko Eating Bananas',d:'medium'},
+      {n:'Find Peak Element',d:'medium'}
+    ]},
+  { id:'tp', name:'Two Pointers',
+    qs:[
+      {n:'Valid Palindrome',d:'easy'},{n:'Reverse String',d:'easy'},{n:'Squares of Sorted Array',d:'easy'},
+      {n:'Remove Duplicates from Sorted Array',d:'easy'},{n:'Merge Sorted Array',d:'easy'},
+      {n:'3Sum',d:'medium'},{n:'Container With Most Water',d:'medium'},
+      {n:'Trapping Rain Water',d:'medium'},{n:'4Sum',d:'medium'},
+      {n:'Sort Colors',d:'medium'}
+    ]},
+  { id:'sw', name:'Sliding Window',
+    qs:[
+      {n:'Maximum Average Subarray I',d:'easy'},{n:'Substrings of Size K with K Distinct',d:'easy'},
+      {n:'Longest Substring Without Repeating Chars',d:'medium'},{n:'Min Size Subarray Sum',d:'medium'},
+      {n:'Longest Repeating Char Replacement',d:'medium'},{n:'Permutation in String',d:'medium'},
+      {n:'Max Consecutive Ones III',d:'medium'},{n:'Fruit Into Baskets',d:'medium'},
+      {n:'Find All Anagrams in String',d:'medium'},{n:'Minimum Window Substring',d:'medium'}
+    ]},
+  { id:'bit', name:'Bit Manipulation',
+    qs:[
+      {n:'Single Number',d:'easy'},{n:'Number of 1 Bits',d:'easy'},{n:'Reverse Bits',d:'easy'},
+      {n:'Power of Two',d:'easy'},{n:'Missing Number (XOR)',d:'easy'},
+      {n:'Counting Bits',d:'easy'},{n:'Sum of Two Integers',d:'medium'},
+      {n:'Bitwise AND of Numbers Range',d:'medium'},{n:'Single Number II',d:'medium'},
+      {n:'Subsets (bitmask)',d:'medium'}
+    ]},
+  { id:'rec', name:'Recursion',
+    qs:[
+      {n:'Fibonacci Number',d:'easy'},{n:'Reverse String (recursive)',d:'easy'},{n:'Power of Three',d:'easy'},
+      {n:'Climbing Stairs',d:'easy'},{n:'Flood Fill',d:'easy'},
+      {n:'Letter Combinations of Phone Number',d:'medium'},{n:'Generate Parentheses',d:'medium'},
+      {n:'Combination Sum',d:'medium'},{n:'Subsets',d:'medium'},
+      {n:'Permutations',d:'medium'}
+    ]},
+  { id:'stk', name:'Stack & Queue',
+    qs:[
+      {n:'Valid Parentheses',d:'easy'},{n:'Implement Queue using Stacks',d:'easy'},
+      {n:'Implement Stack using Queues',d:'easy'},{n:'Baseball Game',d:'easy'},
+      {n:'Next Greater Element I',d:'easy'},
+      {n:'Min Stack',d:'medium'},{n:'Daily Temperatures',d:'medium'},
+      {n:'Next Greater Element II',d:'medium'},{n:'Asteroid Collision',d:'medium'},
+      {n:'Decode String',d:'medium'}
+    ]},
+  { id:'srt', name:'Sorting Patterns',
+    qs:[
+      {n:'Merge Intervals',d:'medium'},{n:'Insert Interval',d:'medium'},{n:'Non-overlapping Intervals',d:'medium'},
+      {n:'Meeting Rooms',d:'easy'},{n:'Meeting Rooms II',d:'medium'},
+      {n:'Sort Array by Parity',d:'easy'},{n:'Largest Number',d:'medium'},
+      {n:'Kth Largest Element in Array',d:'medium'},{n:'Wiggle Sort',d:'medium'},
+      {n:'H-Index',d:'medium'}
+    ]}
+];
+
+const DAILY = [
+  {w:'Week 1 — Arrays, Hashing, Strings'},
+  {day:1,topic:'Arrays warm-up',rev:[],new:['Two Sum','Contains Duplicate','Missing Number','Move Zeroes']},
+  {day:2,topic:'Arrays medium push',rev:['Two Sum','Contains Duplicate'],new:['Sort Colors','Find All Duplicates','Product Except Self']},
+  {day:3,topic:'Hashing basics',rev:['Missing Number','Move Zeroes'],new:['Valid Anagram','First Unique Character','Ransom Note']},
+  {day:4,topic:'Hashing medium',rev:['Valid Anagram','First Unique Character'],new:['Group Anagrams','Top K Frequent','Longest Consecutive']},
+  {day:5,topic:'Strings basics',rev:['Group Anagrams','Sort Colors'],new:['Reverse String','Valid Palindrome','Longest Common Prefix']},
+  {day:6,topic:'Strings medium',rev:['Reverse String','Valid Anagram'],new:['Longest Palindromic Substring','Generate Parentheses']},
+  {day:7,topic:'Revision day',rev:['Product Except Self','Longest Consecutive','Longest Palindromic Substring'],new:['Subarray Sum Equals K','Multiply Strings']},
+  {w:'Week 2 — Binary Search, Two Pointers, Sliding Window'},
+  {day:8,topic:'Binary Search basics',rev:['Two Sum','Group Anagrams'],new:['Binary Search','First Bad Version','Sqrt(x)','Guess Number']},
+  {day:9,topic:'Binary Search medium',rev:['Binary Search','First Bad Version'],new:['Search Rotated Array','Find Minimum Rotated','Koko Eating Bananas']},
+  {day:10,topic:'Two Pointers basics',rev:['Search Rotated Array','Valid Palindrome'],new:['Squares Sorted Array','Remove Duplicates','Merge Sorted Array']},
+  {day:11,topic:'Two Pointers medium',rev:['Squares Sorted Array','Remove Duplicates'],new:['3Sum','Container With Most Water','Trapping Rain Water']},
+  {day:12,topic:'Sliding Window basics',rev:['3Sum','Search 2D Matrix'],new:['Max Average Subarray I','Longest Substring No Repeat','Min Size Subarray Sum']},
+  {day:13,topic:'Sliding Window medium',rev:['Longest Substring No Repeat','Min Size Subarray Sum'],new:['Longest Repeating Char Replace','Find All Anagrams','Max Consecutive Ones III']},
+  {day:14,topic:'Revision day',rev:['Koko Eating Bananas','Trapping Rain Water','Find All Anagrams'],new:['Permutation in String','Fruit Into Baskets']},
+  {w:'Week 3 — Bit Manipulation, Recursion, Stack & Queue'},
+  {day:15,topic:'Bit Manipulation basics',rev:['Container Most Water','Longest Repeating Char'],new:['Single Number','Number of 1 Bits','Reverse Bits','Power of Two']},
+  {day:16,topic:'Bit Manipulation medium',rev:['Single Number','Number of 1 Bits'],new:['Counting Bits','Sum of Two Integers','Single Number II']},
+  {day:17,topic:'Recursion basics',rev:['Counting Bits','Sum Two Integers'],new:['Fibonacci Number','Climbing Stairs','Flood Fill','Power of Three']},
+  {day:18,topic:'Recursion medium',rev:['Fibonacci Number','Climbing Stairs'],new:['Letter Combinations Phone','Generate Parentheses','Combination Sum']},
+  {day:19,topic:'Stack & Queue basics',rev:['Letter Combinations','Combination Sum'],new:['Valid Parentheses','Implement Queue using Stacks','Baseball Game','Next Greater I']},
+  {day:20,topic:'Stack & Queue medium',rev:['Valid Parentheses','Next Greater I'],new:['Min Stack','Daily Temperatures','Asteroid Collision','Decode String']},
+  {day:21,topic:'Revision day',rev:['Subsets','Asteroid Collision','Daily Temperatures'],new:['Subsets (bitmask)','Permutations']},
+  {w:'Week 4 — Sorting Patterns + Full Revision'},
+  {day:22,topic:'Sorting patterns basics',rev:['Permutations','Decode String'],new:['Merge Intervals','Meeting Rooms','Sort Array by Parity','H-Index']},
+  {day:23,topic:'Sorting patterns medium',rev:['Merge Intervals','Meeting Rooms'],new:['Insert Interval','Non-overlapping Intervals','Meeting Rooms II','Largest Number']},
+  {day:24,topic:'Full blitz — Arrays + Hashing',rev:['Product Except Self','Subarray Sum K'],new:['4Sum II','Isomorphic Strings','Rotate Array']},
+  {day:25,topic:'Full blitz — BS + Two Ptr',rev:['Find Peak Element','4Sum'],new:['Search 2D Matrix','Wiggle Sort','Kth Largest Element']},
+  {day:26,topic:'Full blitz — Sliding Window',rev:['Minimum Window Substring','Fruit Into Baskets'],new:['Max Consecutive Ones III','Permutation in String']},
+  {day:27,topic:'Full blitz — Stack + Recursion',rev:['Next Greater II','Decode String'],new:['Next Greater Element II','Asteroid Collision']},
+  {day:28,topic:'Score yourself on all patterns',rev:['Pick your 3 weakest patterns'],new:['2 fresh questions from each weak pattern']},
+  {day:29,topic:'Weak pattern reattempt',rev:[],new:['5 questions from your lowest-scored pattern']},
+  {day:30,topic:'Final self-assessment',rev:['All 10 pattern notes'],new:['Update every score in the tracker']},
+];
+
+// State
+let solved = JSON.parse(localStorage.getItem('mds_solved') || '{}');
+let scores = JSON.parse(localStorage.getItem('mds_scores') || '{}');
+let reminders = JSON.parse(localStorage.getItem('mds_reminders') || '[]');
+let selectedTime = '';
+
+function save() {
+  localStorage.setItem('mds_solved', JSON.stringify(solved));
+  localStorage.setItem('mds_scores', JSON.stringify(scores));
+  localStorage.setItem('mds_reminders', JSON.stringify(reminders));
+}
+
+function showTab(name, el) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+
+function toggleQ(pid, qi) {
+  const k = pid + '_' + qi;
+  solved[k] = !solved[k];
+  save();
+  const chk = document.getElementById('chk_' + k);
+  const txt = document.getElementById('qtxt_' + k);
+  if (chk) { chk.classList.toggle('done', solved[k]); chk.textContent = solved[k] ? '✓' : ''; }
+  if (txt) { txt.classList.toggle('done', solved[k]); }
+  updateStats();
+}
+
+function setScore(pid, val) {
+  scores[pid] = val;
+  save();
+  renderPatterns();
+  updateStats();
+}
+
+function updateStats() {
+  let totalSolved = 0;
+  PATTERNS.forEach(p => p.qs.forEach((_, i) => { if (solved[p.id + '_' + i]) totalSolved++; }));
+  const mastered = PATTERNS.filter(p => (scores[p.id] || 0) >= 7).length;
+  const pct = Math.round((mastered / 10) * 100);
+
+  document.getElementById('h-mastered').textContent = mastered + '/10';
+  document.getElementById('h-solved').textContent = totalSolved;
+  document.getElementById('gp-pct').textContent = pct + '%';
+  document.getElementById('gp-fill').style.width = pct + '%';
+
+  const pill = document.getElementById('unlock-pill');
+  if (mastered === 10) {
+    pill.textContent = 'All 10 mastered — new topics unlocked!';
+    pill.classList.add('done');
+  } else {
+    pill.textContent = mastered + ' / 10 patterns mastered';
+    pill.classList.remove('done');
+  }
+}
+
+function renderPatterns() {
+  const grid = document.getElementById('pattern-grid');
+  grid.innerHTML = '';
+  PATTERNS.forEach(p => {
+    const sc = scores[p.id] || 0;
+    const isMastered = sc >= 7;
+    const solvedCount = p.qs.filter((_, i) => solved[p.id + '_' + i]).length;
+    const barPct = Math.round((solvedCount / p.qs.length) * 100);
+    const barColor = isMastered ? '#00d68f' : sc >= 4 ? '#ffb347' : '#7c6fff';
+
+    const card = document.createElement('div');
+    card.className = 'pat-card' + (isMastered ? ' mastered' : '');
+    card.innerHTML = `
+      <div class="pat-header">
+        <div class="pat-name">${p.name}${isMastered ? '<span class="mastered-tag">mastered</span>' : ''}</div>
+        <div class="pat-count">${solvedCount}/${p.qs.length} ticked</div>
+      </div>
+      <div class="pat-bar-wrap"><div class="pat-bar" style="width:${barPct}%;background:${barColor};"></div></div>
+      <div class="score-row">
+        <span class="score-lbl">score:</span>
+        <div class="score-btns">
+          ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `
+            <button class="sc-btn ${sc===n ? (n>=7 ? 'sel-green':'sel') : ''}" onclick="setScore('${p.id}',${n})">${n}</button>
+          `).join('')}
+        </div>
+      </div>
+      <div class="q-list">
+        ${p.qs.map((q, i) => {
+          const k = p.id + '_' + i;
+          const done = !!solved[k];
+          return `<div class="q-row" onclick="toggleQ('${p.id}',${i})">
+            <div class="chkbox ${done ? 'done'  : ''}" id="chk_${k}">${done ? '✓' : ''}</div>
+            <span class="q-text ${done ? 'done' : ''}" id="qtxt_${k}">${q.n}</span>
+            <span class="diff-pill ${q.d === 'easy' ? 'easy-pill' : 'med-pill'}">${q.d}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderDaily() {
+  const container = document.getElementById('daily-content');
+  const startDate = new Date(localStorage.getItem('mds_startdate') || new Date().toDateString());
+  const today = new Date();
+  const daysPassed = Math.floor((today - startDate) / 86400000);
+
+  let html = '';
+  DAILY.forEach(item => {
+    if (item.w) {
+      html += `<div class="sec-label">${item.w}</div><div class="plan-grid">`;
+      return;
+    }
+    const isToday = (item.day - 1) === daysPassed;
+    const isPast = (item.day - 1) < daysPassed;
+    html += `<div class="day-card ${isToday ? 'today-card' : ''}">
+      <div class="day-num ${isToday ? 'today-label' : ''}">${isToday ? 'TODAY — ' : ''}Day ${item.day}</div>
+      <div class="day-topic">${item.topic}</div>
+      <div class="day-detail">
+        ${item.rev.length ? `<span class="rev-q">Revise: </span>${item.rev.join(', ')}<br>` : ''}
+        ${item.new.length ? `<span class="new-q">New: </span>${item.new.join(', ')}` : ''}
+      </div>
+    </div>`;
+
+    // close grid after day 7, 14, 21, 23, 30
+    if ([7,14,21,23,30].includes(item.day)) html += '</div>';
+  });
+  container.innerHTML = html;
+  if (!localStorage.getItem('mds_startdate')) {
+    localStorage.setItem('mds_startdate', new Date().toDateString());
+  }
+}
+
+// REMINDERS
+function setTimeChip(t, el) {
+  document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  selectedTime = t;
+  document.getElementById('custom-time').value = t;
+}
+
+function setReminder() {
+  const time = document.getElementById('custom-time').value || selectedTime;
+  if (!time) { showStatus('Please pick a time first.', 'error'); return; }
+
+  if (!('Notification' in window)) {
+    showStatus('Your browser does not support notifications. Try Chrome or Firefox.', 'error');
+    return;
+  }
+
+  Notification.requestPermission().then(perm => {
+    if (perm !== 'granted') {
+      showStatus('Permission denied. Please allow notifications in your browser settings, then try again.', 'error');
+      return;
+    }
+    // Save reminder
+    const existing = reminders.findIndex(r => r.time === time);
+    if (existing === -1) {
+      reminders.push({ time, id: Date.now() });
+      save();
+    }
+    showStatus('Reminder set for ' + formatTime(time) + ' every day. Keep this page open or bookmarked!', 'success');
+    renderReminders();
+    scheduleNotifications();
+  });
+}
+
+function formatTime(t) {
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return h12 + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+}
+
+function deleteReminder(id) {
+  reminders = reminders.filter(r => r.id !== id);
+  save();
+  renderReminders();
+}
+
+function renderReminders() {
+  const list = document.getElementById('rem-list');
+  if (!reminders.length) {
+    list.innerHTML = '<div style="font-size:0.82rem;color:var(--muted);">No reminders set yet.</div>';
+    return;
+  }
+  list.innerHTML = reminders.map(r => `
+    <div class="rem-item">
+      <div>
+        <div class="rem-time">${formatTime(r.time)}</div>
+        <div class="rem-msg">Daily · Every day</div>
+      </div>
+      <button class="del-btn" onclick="deleteReminder(${r.id})">Remove</button>
+    </div>
+  `).join('');
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById('rem-status');
+  el.textContent = msg;
+  el.className = 'reminder-status ' + type;
+}
+
+function scheduleNotifications() {
+  // Check every minute if any reminder time matches now
+  setInterval(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const currentTime = hh + ':' + mm;
+    reminders.forEach(r => {
+      if (r.time === currentTime) {
+        const notif = new Notification('Time to solve, Madhav!', {
+          body: 'Open your DSA tracker and solve today\'s 4-5 questions. Keep the streak going.',
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚡</text></svg>'
+        });
+        // Also show in-page banner
+        document.getElementById('notif-bar').classList.add('show');
+        setTimeout(() => document.getElementById('notif-bar').classList.remove('show'), 8000);
+      }
+    });
+  }, 60000);
+}
+
+function init() {
+  renderPatterns();
+  renderDaily();
+  renderReminders();
+  updateStats();
+  scheduleNotifications();
+}
+
+init();
+</script>
+</body>
+</html>
